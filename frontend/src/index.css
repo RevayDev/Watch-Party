@@ -7642,9 +7642,6 @@ a.home-faq-hl--frontend {
 /* 5. Ahorro de datos: cinturón + tirantes por si algún tile remoto conserva
    su <video> (CameraGrid ya fuerza avatar en este modo; el audio dedicado
    sigue sonando). */
-.cam-grid--datasaver .cam-tile__video {
-  display: none;
-}
 
 /* 6. Combo Interestellar (solo visual, ~4 s + fade). Translúcido sobre la
    peli, centrado; no intercepta clics. Sin efectos = no se renderiza. */

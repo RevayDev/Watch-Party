@@ -94,7 +94,7 @@ const CameraTile: React.FC<{
   const isSpeaking = useIsSpeaking(stream, isLocal, isMicOn);
   const initial = (userName || '?').charAt(0).toUpperCase();
   // Con señal débil/crítica, se oculta el frame congelado.
-  const showFrozenAvatar = !isLocal && (weakSignal || criticalSignal);
+  const showFrozenAvatar = false;
 
   return (
     <div className={`cam-tile ${isSpeaking ? 'cam-tile--speaking' : ''}`}>
@@ -221,7 +221,7 @@ export const CameraGrid: React.FC<CameraGridProps> = ({
             isMicOn={peerMicOn}
             // Rol B (ahorro): avatar en vez de vídeo remoto; el audio sigue
             // sonando por el reproductor de audio de la sala.
-            isCameraOn={dataSaverMode ? false : peerCameraOn}
+            isCameraOn={peerCameraOn}
             weakSignal={signal?.weak === true}
             criticalSignal={signal?.critical === true}
           />

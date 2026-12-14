@@ -467,6 +467,7 @@ export function useWebRTC(socket: WebRTCTransport | null, roomId: string, userNa
             if (!realAudioTrack) throw new DOMException('No se recibió una pista de audio.', 'NotFoundError');
             localAudioTrackRef.current?.stop();
             localAudioTrackRef.current = realAudioTrack;
+            realAudioTrack.enabled = true;
           } else {
             if (localAudioTrackRef.current) {
               localAudioTrackRef.current.stop();
@@ -487,6 +488,7 @@ export function useWebRTC(socket: WebRTCTransport | null, roomId: string, userNa
             if (!realVideoTrack) throw new DOMException('No se recibió una pista de video.', 'NotFoundError');
             localVideoTrackRef.current?.stop();
             localVideoTrackRef.current = realVideoTrack;
+            realVideoTrack.enabled = true;
           } else {
             if (localVideoTrackRef.current) {
               localVideoTrackRef.current.stop();
@@ -515,7 +517,15 @@ export function useWebRTC(socket: WebRTCTransport | null, roomId: string, userNa
       const updatedStream = tracks.length > 0 ? new MediaStream(tracks) : null;
       setLocalStream(updatedStream);
       for (const [socketId, pc] of peerConnections.current) {
-        void attachLocalTracksToPC(pc).catch((error) => {
+        void attachLocalTracksToPC(pc).then(() => {
+          // A peer may have negotiated receive-only before permission was
+          // granted. Publish the new sending direction immediately.
+          const needsSending = pc.getTransceivers().some(slot => slot.sender.track &&
+            (slot.currentDirection === 'recvonly' || slot.currentDirection === 'inactive'));
+          if (needsSending && peerConnections.current.get(socketId) === pc && pc.signalingState === 'stable') {
+            void restartPeerConnection(socketId, true);
+          }
+        }).catch((error) => {
           console.warn('[WebRTC] No se pudo actualizar la pista local:', error);
           if (peerConnections.current.get(socketId) === pc) {
             void restartPeerConnection(socketId, true);
@@ -865,6 +875,15 @@ export function useWebRTC(socket: WebRTCTransport | null, roomId: string, userNa
         if (pc.signalingState === 'have-local-offer') {
           await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
           await drainPendingCandidates(d.senderSocketId, pc);
+          // Permissions can finish while this peer is negotiating. Apply
+          // current hardware tracks again after the answer, for EVERY peer.
+          await attachLocalTracksToPC(pc);
+          const needsSending = pc.getTransceivers().some(slot => slot.sender.track &&
+            (slot.currentDirection === 'recvonly' || slot.currentDirection === 'inactive'));
+          if (needsSending) {
+            void sendOffer(d.senderSocketId, peerMeta.current.get(d.senderSocketId)?.userName ?? 'Participante',
+              peerMeta.current.get(d.senderSocketId)?.isLeader ?? false);
+          }
         }
       } catch (err) {
         console.error(`[WebRTC] Error setting answer from ${d.senderSocketId}:`, err);

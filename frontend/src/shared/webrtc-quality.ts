@@ -76,7 +76,7 @@ export const QUALITY_LADDER: Record<QualityLevel, LevelConfig> = {
   0: { maxBitrateBps: 800_000, captureWidth: 640, captureHeight: 480, captureFrameRate: 30, videoEnabled: true },
   1: { maxBitrateBps: 300_000, captureWidth: 640, captureHeight: 480, captureFrameRate: 30, videoEnabled: true },
   2: { maxBitrateBps: 120_000, captureWidth: 320, captureHeight: 240, captureFrameRate: 15, videoEnabled: true },
-  3: { maxBitrateBps: null, captureWidth: null, captureHeight: null, captureFrameRate: null, videoEnabled: false },
+  3: { maxBitrateBps: 60_000, captureWidth: 160, captureHeight: 120, captureFrameRate: 10, videoEnabled: true },
 };
 
 /** Un escalón por vez según el veredicto (la histéresis ya la da assessQuality). */
